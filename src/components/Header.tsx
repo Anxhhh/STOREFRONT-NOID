@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, Menu, Search, ShoppingCart, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { NoidLogo } from './NoidLogo';
+import { NoidEmblem, NoidLogo } from './NoidLogo';
 import { cn } from '../utils/format';
 
 const DESKTOP_LINKS = [
@@ -57,13 +57,13 @@ export const Header: React.FC = () => {
           </nav>
         </div>
 
-        {/* Center Logo on Mobile/Tablet */}
+        {/* Center Emblem Logo on Mobile (Top of Site) */}
         <Link
           to="/"
           className="md:hidden absolute left-1/2 -translate-x-1/2 flex items-center"
           aria-label="NOID Home"
         >
-          <NoidLogo size="md" />
+          <NoidEmblem size="lg" className="h-8 drop-shadow-[0_0_12px_rgba(255,255,255,0.18)]" />
         </Link>
 
         {/* Right Actions */}
@@ -106,6 +106,15 @@ export const Header: React.FC = () => {
                 {cartCount > 9 ? '9+' : cartCount}
               </span>
             )}
+          </Link>
+
+          {/* NOID Emblem in Top Right Corner (Desktop/Tablet) */}
+          <Link
+            to="/"
+            aria-label="NOID Home"
+            className="hidden md:flex items-center pl-2.5 ml-1 border-l border-white/[0.12] hover:opacity-85 active:scale-95 transition"
+          >
+            <NoidEmblem size="md" className="h-7 drop-shadow-[0_0_10px_rgba(255,255,255,0.16)]" />
           </Link>
         </div>
       </div>
