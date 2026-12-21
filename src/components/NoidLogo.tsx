@@ -7,16 +7,16 @@ interface NoidLogoProps {
 }
 
 const SIZE_MAP = {
-  xs: 'h-4',
-  sm: 'h-5',
-  md: 'h-6',
-  lg: 'h-8',
-  xl: 'h-12',
+  xs: 'h-3',
+  sm: 'h-3.5',
+  md: 'h-4',
+  lg: 'h-6',
+  xl: 'h-9',
 };
 
 export const NoidLogo: React.FC<NoidLogoProps> = ({ className, size = 'md' }) => (
   <img
-    src="./assets/noid-logo.png"
+    src="./assets/noid-logo-tight.png"
     alt="NOID."
     className={cn(SIZE_MAP[size], 'w-auto object-contain select-none', className)}
     draggable={false}

@@ -57,31 +57,31 @@ export const Header: React.FC = () => {
           </nav>
         </div>
 
-        {/* Center Emblem Logo on Mobile (Top of Site) */}
+        {/* Center NOID. Wordmark Logo on Mobile (Larger & Dead-Centered) */}
         <Link
           to="/"
           className="md:hidden absolute left-1/2 -translate-x-1/2 flex items-center"
           aria-label="NOID Home"
         >
-          <NoidEmblem size="lg" className="h-8 drop-shadow-[0_0_12px_rgba(255,255,255,0.18)]" />
+          <NoidLogo size="lg" className="h-[26px] sm:h-[30px] max-w-[132px] drop-shadow-[0_0_12px_rgba(255,255,255,0.16)]" />
         </Link>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-0.5 sm:gap-2">
           <Link
             to="/search"
             aria-label="Search products"
-            className="w-9 h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
           >
-            <Search className="w-[19px] h-[19px] text-white/90" />
+            <Search className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] text-white/90" />
           </Link>
 
           <Link
             to="/wishlist"
             aria-label="Wishlist"
-            className="relative w-9 h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
           >
-            <Heart className="w-[19px] h-[19px] text-white/90" />
+            <Heart className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] text-white/90" />
             {wishlist.length > 0 && (
               <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-noid-red ring-2 ring-black" />
             )}
@@ -98,9 +98,9 @@ export const Header: React.FC = () => {
           <Link
             to="/cart"
             aria-label="Shopping cart"
-            className="relative w-9 h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
+            className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl hover:bg-white/[0.08] flex items-center justify-center transition active:scale-95"
           >
-            <ShoppingCart className="w-[19px] h-[19px] text-white" />
+            <ShoppingCart className="w-[18px] h-[18px] sm:w-[19px] sm:h-[19px] text-white" />
             {cartCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-noid-red text-white text-[10px] font-extrabold flex items-center justify-center shadow-noid-glow-sm">
                 {cartCount > 9 ? '9+' : cartCount}
