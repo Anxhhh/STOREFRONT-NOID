@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Subtle dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050506;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #e51937;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .glass-surface {
+    background: rgba(12, 12, 14, 0.82);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .glass-bar {
+    background: rgba(5, 5, 6, 0.88);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .noid-border {
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .noid-red-border {
+    border: 1px solid rgba(229, 25, 55, 0.38);
+  }
+
+  .noid-card-surface {
+    background: linear-gradient(180deg, #131317 0%, #0d0d10 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .noid-card-interactive {
+    background: linear-gradient(180deg, #131317 0%, #0d0d10 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+  }
+  .noid-card-interactive:hover {
+    border-color: rgba(229, 25, 55, 0.45);
+    box-shadow: 0 10px 30px -12px rgba(229, 25, 55, 0.25);
+  }
+
+  .text-glow-red {
+    text-shadow: 0 0 24px rgba(229, 25, 55, 0.45);
+  }
+
+  .bg-grid-subtle {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+/* Safe area support for app-like bottom nav */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
