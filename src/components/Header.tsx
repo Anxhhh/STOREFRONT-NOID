@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Heart, Menu, Search, ShoppingCart, User } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { NoidEmblem, NoidLogo } from './NoidLogo';
+import { NoidLogo } from './NoidLogo';
 import { cn } from '../utils/format';
 
 const DESKTOP_LINKS = [
@@ -106,15 +106,6 @@ export const Header: React.FC = () => {
                 {cartCount > 9 ? '9+' : cartCount}
               </span>
             )}
-          </Link>
-
-          {/* NOID Emblem in Top Right Corner (Desktop/Tablet) */}
-          <Link
-            to="/"
-            aria-label="NOID Home"
-            className="hidden md:flex items-center pl-2.5 ml-1 border-l border-white/[0.12] hover:opacity-85 active:scale-95 transition"
-          >
-            <NoidEmblem size="md" className="h-7 drop-shadow-[0_0_10px_rgba(255,255,255,0.16)]" />
           </Link>
         </div>
       </div>

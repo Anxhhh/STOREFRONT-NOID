@@ -3,17 +3,23 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Check,
   Heart,
+  MessageSquarePlus,
   Minus,
+  Play,
   Plus,
+  Quote,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
   Star,
   Truck,
   Wifi,
+  X,
   Zap,
 } from 'lucide-react';
-import { PRODUCTS, REVIEWS } from '../data/storeData';
+import { AnimatePresence, motion } from 'framer-motion';
+import { PRODUCTS, REVIEWS, VIDEO_REELS } from '../data/storeData';
+import type { Review, VideoReel } from '../types';
 import { useStore } from '../context/StoreContext';
 import { ProductCard } from '../components/ProductCard';
 import { NoidCard3D, type CardFinish } from '../components/three/NoidCard3D';
@@ -22,7 +28,7 @@ import { cn, formatINR, getDiscountPercent, getSavings } from '../utils/format';
 export const ProductDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWishlisted } = useStore();
+  const { addToCart, toggleWishlist, isWishlisted, showToast } = useStore();
 
   const product = useMemo(() => PRODUCTS.find((p) => p.slug === slug), [slug]);
   const [activeImg, setActiveImg] = useState(0);
@@ -31,6 +37,13 @@ export const ProductDetailsPage: React.FC = () => {
   const [size, setSize] = useState<string | undefined>(product?.sizes?.[1] || product?.sizes?.[0]);
   const [qty, setQty] = useState(1);
   const [engraving, setEngraving] = useState('');
+  const [activeReel, setActiveReel] = useState<VideoReel | null>(null);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [customReviews, setCustomReviews] = useState<Review[]>([]);
+  const [revName, setRevName] = useState('');
+  const [revRole, setRevRole] = useState('');
+  const [revRating, setRevRating] = useState(5);
+  const [revQuote, setRevQuote] = useState('');
 
   if (!product) {
     return (
@@ -57,7 +70,52 @@ export const ProductDetailsPage: React.FC = () => {
   const discountPct = getDiscountPercent(effectivePrice, effectiveMrp);
   const saved = isWishlisted(product.id);
   const related = PRODUCTS.filter((p) => p.id !== product.id && (p.category === product.category || p.isBestseller)).slice(0, 4);
-  const productReviews = REVIEWS.filter((r) => r.productSlug === product.slug);
+  const exactReviews = REVIEWS.filter((r) => r.productSlug === product.slug);
+  const fallbackReviews = REVIEWS.filter((r) => r.productSlug !== product.slug);
+  const displayedTestimonials = [...customReviews, ...exactReviews, ...fallbackReviews].slice(0, 4 + customReviews.length);
+  const orderedReels = [
+    ...VIDEO_REELS.filter((v) => v.productSlug === product.slug),
+    ...VIDEO_REELS.filter((v) => v.productSlug !== product.slug),
+  ].slice(0, 3);
+
+  const ratingBreakdown = [
+    { stars: 5, pct: 86 },
+    { stars: 4, pct: 10 },
+    { stars: 3, pct: 3 },
+    { stars: 2, pct: 1 },
+    { stars: 1, pct: 0 },
+  ];
+
+  const handleReviewSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!revName.trim() || !revQuote.trim()) return;
+    const initials = revName
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((s) => s[0]?.toUpperCase() || '')
+      .join('');
+    const newRev: Review = {
+      id: `custom-${Date.now()}`,
+      author: revName.trim(),
+      handle: `@${revName.trim().toLowerCase().replace(/\s+/g, '')}`,
+      role: revRole.trim() || 'Verified Customer',
+      rating: revRating,
+      quote: revQuote.trim(),
+      productSlug: product.slug,
+      productName: product.name,
+      verified: true,
+      date: 'Just now',
+      avatarInitials: initials || 'NO',
+    };
+    setCustomReviews((prev) => [newRev, ...prev]);
+    setRevName('');
+    setRevRole('');
+    setRevQuote('');
+    setRevRating(5);
+    setShowReviewForm(false);
+    showToast('Thanks for sharing your testimonial!', 'success');
+  };
 
   const handleAdd = () => {
     addToCart(product, {
@@ -371,28 +429,265 @@ export const ProductDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Product Reviews */}
-      {productReviews.length > 0 && (
-        <section className="mt-14">
-          <h2 className="font-heading text-xl font-bold mb-4">Customer Reviews</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {productReviews.map((rev) => (
-              <div key={rev.id} className="noid-card-surface rounded-2xl p-5 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold">{rev.author} <span className="text-xs font-normal text-noid-muted">• {rev.role}</span></span>
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-noid-red text-noid-red" />
+      {/* Testimonials Section */}
+      <section className="mt-14 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-noid-redBright mb-1">
+              COMMUNITY PROOF
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">
+              Customer Testimonials
+            </h2>
+            <p className="text-xs sm:text-sm text-noid-secondary mt-1">
+              Real experiences from creators, founders &amp; students using {product.shortName}.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowReviewForm((v) => !v)}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-noid-red border border-white/15 hover:border-noid-red text-xs font-bold transition whitespace-nowrap self-start sm:self-auto"
+          >
+            <MessageSquarePlus className="w-4 h-4" />
+            {showReviewForm ? 'Close Form' : 'Write a Review'}
+          </button>
+        </div>
+
+        {/* Interactive Write-a-Review Form */}
+        <AnimatePresence>
+          {showReviewForm && (
+            <motion.form
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              onSubmit={handleReviewSubmit}
+              className="overflow-hidden"
+            >
+              <div className="noid-card-surface rounded-3xl p-5 sm:p-6 border-noid-red/35 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="font-heading text-base font-bold">Share Your Experience</h3>
+                  <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setRevRating(n)}
+                        aria-label={`Rate ${n} stars`}
+                        className="p-0.5 transition hover:scale-110"
+                      >
+                        <Star
+                          className={cn(
+                            'w-5 h-5',
+                            n <= revRating ? 'fill-noid-red text-noid-red' : 'text-white/25',
+                          )}
+                        />
+                      </button>
                     ))}
                   </div>
                 </div>
-                <p className="text-sm text-white/85">“{rev.quote}”</p>
-                <p className="text-[11px] text-noid-greenText font-semibold">Verified Buyer • {rev.date}</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <input
+                    required
+                    value={revName}
+                    onChange={(e) => setRevName(e.target.value)}
+                    placeholder="Your Name"
+                    className="px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 focus:border-noid-red outline-none text-sm"
+                  />
+                  <input
+                    value={revRole}
+                    onChange={(e) => setRevRole(e.target.value)}
+                    placeholder="Role (e.g. Designer, Founder)"
+                    className="px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 focus:border-noid-red outline-none text-sm"
+                  />
+                </div>
+                <textarea
+                  required
+                  rows={3}
+                  value={revQuote}
+                  onChange={(e) => setRevQuote(e.target.value)}
+                  placeholder={`What do you love about ${product.shortName}?`}
+                  className="w-full px-4 py-2.5 rounded-xl bg-black/60 border border-white/10 focus:border-noid-red outline-none text-sm resize-none"
+                />
+                <button
+                  type="submit"
+                  className="px-6 py-2.5 rounded-full bg-noid-red hover:bg-noid-redBright text-xs font-bold shadow-noid-pill transition"
+                >
+                  Post Testimonial
+                </button>
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+
+        {/* Rating Summary + Distribution Bars */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-4 noid-card-surface rounded-3xl p-6 flex flex-col justify-center items-center text-center gap-2 border-noid-red/20">
+            <span className="font-display text-5xl font-black tracking-tight text-white">
+              {product.rating.toFixed(1)}
+            </span>
+            <div className="flex items-center gap-1">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className="w-4 h-4 fill-noid-red text-noid-red" />
+              ))}
+            </div>
+            <p className="text-xs text-noid-secondary">
+              Based on <span className="text-white font-semibold">{product.reviewCount + customReviews.length}</span> verified ratings
+            </p>
+            <span className="mt-1 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-noid-greenSoft text-noid-greenText text-[11px] font-bold">
+              <Check className="w-3 h-3" /> 96% Would Recommend
+            </span>
+          </div>
+
+          <div className="md:col-span-8 noid-card-surface rounded-3xl p-6 flex flex-col justify-center gap-2.5">
+            {ratingBreakdown.map(({ stars, pct }) => (
+              <div key={stars} className="flex items-center gap-3 text-xs">
+                <span className="w-9 font-semibold text-white/85 flex items-center gap-1 shrink-0">
+                  {stars} <Star className="w-3 h-3 fill-noid-amber text-noid-amber" />
+                </span>
+                <div className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-noid-redDark to-noid-redBright"
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <span className="w-9 text-right text-noid-muted font-medium">{pct}%</span>
               </div>
             ))}
           </div>
-        </section>
-      )}
+        </div>
+
+        {/* Review Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {displayedTestimonials.map((rev) => {
+            const isExact = rev.productSlug === product.slug;
+            return (
+              <article
+                key={rev.id}
+                className="noid-card-surface rounded-2xl p-5 flex flex-col justify-between gap-3 relative overflow-hidden hover:border-noid-red/40 transition"
+              >
+                <Quote className="w-10 h-10 text-noid-red/15 absolute top-3 right-3 pointer-events-none" />
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-noid-red to-zinc-900 border border-white/15 flex items-center justify-center text-xs font-extrabold shrink-0">
+                    {rev.avatarInitials}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-bold text-white">{rev.author}</span>
+                      <span className="px-2 py-0.5 rounded-full bg-noid-greenSoft text-noid-greenText text-[9.5px] font-bold">
+                        Verified Buyer
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-noid-muted">
+                      {rev.role} • {rev.handle} • {rev.date}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-0.5">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star
+                      key={i}
+                      className={cn(
+                        'w-3.5 h-3.5',
+                        i < rev.rating ? 'fill-noid-red text-noid-red' : 'text-white/20',
+                      )}
+                    />
+                  ))}
+                </div>
+
+                <p className="text-sm text-white/90 leading-relaxed">“{rev.quote}”</p>
+
+                <p className="text-[11px] text-noid-secondary">
+                  Reviewed:{' '}
+                  <span className={cn('font-semibold', isExact ? 'text-noid-redBright' : 'text-white/80')}>
+                    {rev.productName}
+                  </span>
+                </p>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Video Testimonials Strip */}
+        <div className="pt-2">
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="font-heading text-base font-bold">Video Testimonials</h3>
+            <span className="text-[11px] font-semibold text-noid-muted">From @noid.store community</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {orderedReels.map((reel) => (
+              <button
+                key={reel.id}
+                type="button"
+                onClick={() => setActiveReel(reel)}
+                className="group relative aspect-[16/10] sm:aspect-[4/3] rounded-2xl overflow-hidden border border-white/[0.09] hover:border-noid-red/60 text-left transition bg-[#0A0A0D]"
+              >
+                <img
+                  src={reel.thumbnail}
+                  alt={reel.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/25 to-black/25" />
+                <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/65 backdrop-blur-md text-[10px] font-semibold">
+                  {reel.duration}
+                </span>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-11 h-11 rounded-full bg-white/90 text-black flex items-center justify-center shadow-xl group-hover:bg-noid-red group-hover:text-white group-hover:scale-110 transition">
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  </div>
+                </div>
+                <div className="absolute inset-x-0 bottom-0 p-3">
+                  <p className="text-xs font-bold text-white line-clamp-1">{reel.title}</p>
+                  <p className="text-[10.5px] text-white/70">
+                    {reel.creator} • {reel.views} views
+                  </p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Video Testimonial Modal */}
+      <AnimatePresence>
+        {activeReel && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setActiveReel(null)}
+              className="fixed inset-0 bg-black/85 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.94 }}
+              className="relative z-10 w-full max-w-sm rounded-3xl overflow-hidden border border-white/15 bg-[#0D0D10] shadow-2xl"
+            >
+              <div className="relative aspect-[4/5]">
+                <img src={activeReel.thumbnail} alt={activeReel.title} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
+                <button
+                  type="button"
+                  onClick={() => setActiveReel(null)}
+                  className="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 backdrop-blur-md flex items-center justify-center border border-white/15"
+                  aria-label="Close video preview"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                <div className="absolute inset-x-0 bottom-0 p-4 space-y-2">
+                  <p className="text-xs font-bold text-noid-redBright">
+                    {activeReel.creator} • {activeReel.handle}
+                  </p>
+                  <h3 className="text-base font-bold text-white">{activeReel.title}</h3>
+                  <p className="text-xs text-white/80 leading-relaxed">{activeReel.caption}</p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
       {/* Related Products */}
       <section className="mt-14">
